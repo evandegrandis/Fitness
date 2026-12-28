@@ -14,11 +14,22 @@ const PUBLIC_PATHS = new Set([
   "/apple-icon",
 ]);
 
+/** Routes machine à machine : pas de cookie, chacune exige elle-même son jeton porteur. */
+const TOKEN_PATHS = new Set([
+  "/api/body-weight",
+  "/api/daily-activity",
+  "/api/barbis/training-state",
+  "/api/barbis/exercise-profile",
+  "/api/barbis/exercises-to-profile",
+  "/api/barbis/session-calories",
+]);
+
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   if (
     PUBLIC_PATHS.has(pathname) ||
+    TOKEN_PATHS.has(pathname) ||
     pathname.startsWith("/_next/")
   ) {
     return NextResponse.next();
