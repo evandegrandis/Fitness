@@ -43,4 +43,24 @@ describe("proxy access mode", () => {
       )
     ).toBe("1");
   });
+
+  it("lets token routes reach their own check, and no other API route", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("JEERA_PUBLIC_MODE", "");
+    vi.stubEnv("SESSION_SECRET", "expected-secret");
+
+    for (const path of [
+      "/api/body-weight",
+      "/api/daily-activity",
+      "/api/barbis/training-state",
+      "/api/barbis/exercise-profile",
+      "/api/barbis/exercises-to-profile",
+      "/api/barbis/session-calories",
+    ]) {
+      expect(proxy(request(path)).headers.get("x-middleware-next")).toBe("1");
+    }
+    for (const path of ["/api/data", "/api/barbis/other"]) {
+      expect(proxy(request(path)).status).toBe(401);
+    }
+  });
 });
